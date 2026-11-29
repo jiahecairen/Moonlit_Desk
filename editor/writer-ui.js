@@ -283,18 +283,25 @@
     const model = modelSelect('write-model', S.models.default_student);
     const adapter = adapterSelect('write-adapter');
     const rag = el('input', { type: 'number', id: 'write-rag', min: 0, max: 10, value: renderWrite.rag ?? 3 });
+    const privateContext = el('input', { type: 'checkbox', id: 'write-private', checked: !!renderWrite.private });
+    privateContext.addEventListener('change', () => { renderWrite.private = privateContext.checked; });
     const running = jobRunning() && S.jobs.current.type === 'write';
     const result = writeResult?.draft;
+    const marked = writeResult?.marked;
+    const deleted = writeResult?.meta?.diff?.deleted || [];
+    if (renderWrite.view !== 'clean' && renderWrite.view !== 'marked') renderWrite.view = 'marked';
+    const showMarked = marked && renderWrite.view === 'marked';
     show(
       el('div', { class: 'columns' },
         el('div', {}, el('h2', {}, tx('素材')), material,
           el('div', { class: 'row' }, el('label', {}, tx('任务'), task), el('label', {}, tx('模型'), model), el('label', {}, tx('适配器'), adapter),
             el('label', {}, tx('参考范文数'), rag)),
+          el('label', { class: 'check-row' }, privateContext, tx('关系题材：加载私密写作背景（只在本机使用，不写进正文）'))),
           el('div', { class: 'row' }, el('button', { class: 'primary', disabled: running, onclick: async () => {
             renderWrite.rag = Number(rag.value);
             if (jobRunning()) return message('已有任务在运行，请等待完成。', true);
             if (!await memoryOk('write', { model: model.value })) return;
-            const prepared = await guarded(() => bridge('write_prepare', { material: material.value, task: task.value }));
+            const prepared = await guarded(() => bridge('write_prepare', { material: material.value, task: task.value, private: privateContext.checked }));
             if (!prepared) return;
             writeId = prepared.id; writeResult = null;
             await startJob('write', { id: writeId, model: model.value, adapter: adapter.value, rag: Number(rag.value) }, { checked: true });
@@ -302,7 +309,14 @@
           } }, tx(running ? '生成中…' : '生成草稿')),
             el('span', { class: 'muted small' }, tx('会加载模型并占用 GPU，一篇约 1–2 分钟。')))),
         el('div', {}, el('h2', {}, tx('草稿')),
-          result ? el('div', {}, el('div', { class: 'text-box' }, result),
+          result ? el('div', {},
+            marked ? el('div', { class: 'row' },
+              el('button', { class: showMarked ? 'small-button primary' : 'small-button', onclick: () => { renderWrite.view = 'marked'; renderWrite(); } }, tx('标注改动')),
+              el('button', { class: showMarked ? 'small-button' : 'small-button primary', onclick: () => { renderWrite.view = 'clean'; renderWrite(); } }, tx('干净全文'))) : null,
+            el('div', { class: 'text-box' }, showMarked ? marked : result),
+            showMarked ? el('p', { class: 'muted small' }, tx('花括号里是这次新增或改写的文字，由程序对比初稿生成。')) : null,
+            showMarked && deleted.length ? el('div', {}, el('h3', {}, tx('删除的内容')),
+              el('ul', {}, ...deleted.map(d => el('li', {}, d)))) : null,
             el('div', { class: 'row' }, el('button', { onclick: () => navigator.clipboard.writeText(result).then(() => message('已复制草稿')) }, tx('复制草稿'))),
             el('p', { class: 'muted small' }, tx('把草稿粘贴到编辑器里修改。改完后投递这篇文章，并把上面的素材粘贴到笔记里。')))
             : el('p', { class: 'muted' }, tx(running ? '正在生成，完成后显示在这里。' : '生成的草稿会显示在这里。')))));

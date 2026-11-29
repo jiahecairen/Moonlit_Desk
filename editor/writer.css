@@ -53,3 +53,6 @@ table.list tr.clickable:hover td, table.list tr.selected td { background: #3a314
 .issue { border-left: 3px solid #9a5a5a; padding: 4px 10px; margin: 6px 0; font-size: 13px; line-height: 1.6; }
 .issue.uncertain { border-color: #9a8548; }
 @media (max-width: 900px) { .split, .vote-cols { grid-template-columns: 1fr; } .split > .list-pane { min-height: 180px; max-height: 40vh; } .back-link { margin-left: 0; } }
+
+.writer-page .check-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.writer-page .check-row input { width: auto; margin: 0; }

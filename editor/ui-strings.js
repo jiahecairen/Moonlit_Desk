@@ -565,7 +565,12 @@ window.MOONLIT_CATALOGS = {
     "投递": "Submit",
     "还没有连接写作模型工作区。现在打开写作模型页面进行连接吗？": "No writing model workspace is connected yet. Open the Writing Model page to connect one?",
     "已投递到写作模型：": "Submitted to the writing model: ",
-    "打开写作模型": "Open Writing Model"
+    "打开写作模型": "Open Writing Model",
+    "关系题材：加载私密写作背景（只在本机使用，不写进正文）": "Relationship topic: load the private writing background (local only, never written into the text)",
+    "标注改动": "Marked Changes",
+    "干净全文": "Clean Text",
+    "花括号里是这次新增或改写的文字，由程序对比初稿生成。": "Text in braces was added or rewritten this round; the marks come from comparing with your draft.",
+    "删除的内容": "Deleted Text"
   },
   "zh": null
 };
